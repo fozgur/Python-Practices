@@ -23,7 +23,7 @@ def prefilter_export(cfg: dict, con: duckdb.DuckDBPyConnection, out_dir: Path) -
     df = con.execute(f"""
         select {', '.join('i.' + c if c != 'clean_refs' else 'p.clean_refs' for c in COLS)}
         from prefilter p join inventory i using (snapshot, domain)
-        where p.snapshot = ? and p.passed
+        where p.snapshot = ? and (p.passed or p.reason = 'seen_before')   -- önceki günlerden kalanlar da listede
         order by i.semrush_as desc, i.domain_age desc
     """, [snap]).df()
     total = con.execute("select count(*) from inventory where snapshot = ?", [snap]).fetchone()[0]
