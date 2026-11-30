@@ -23,3 +23,11 @@ Eşikler `config.yaml` içinde. `artifact/aday-listesi.html`, `candidates.json` 
 - [x] fetch, şema, ön eleme (ad + Semrush AS + yaş), testler
 - [ ] Wayback kontrolü (web.archive.org bulut ortamından erişilemiyor)
 - [ ] Ahrefs zenginleştirme, skor, rapor
+
+## Ahrefs istekleri (artifact üzerinden)
+Sayfada seçilen domainler `requests` koleksiyonuna `status: pending` olarak yazılır ve yorum olarak Claude'a gönderilir. İşleme:
+```bash
+python -m edf enrich --file domains.txt          # data/ahrefs/<zaman>.json
+python -m edf ahrefs-docs data/ahrefs/<zaman>.json   # → <zaman>.db/*.json + _budget.json
+```
+Sonra `ahrefs/<domain>` ve `meta/budget` dokümanları artifact veritabanına yazılır, istek `done` yapılır.

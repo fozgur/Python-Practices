@@ -3,132 +3,91 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: an internal review sheet before paid enrichment
-   IDEA an engineering datasheet: one funnel strip, then the parts list to inspect
-   PICTURE the elimination funnel, each rule a row with what it removed, on a log bar
-   COLOUR white ground, black ink, cobalt title strip and marks, pale cobalt zones, amber for ended/flags
+/* VOICE work: a review sheet; the list is the page
+   IDEA engineering datasheet: sticky filter strip with live counts, dense parts table, detail sheet per part
+   PICTURE the table itself; the modal is the domain's datasheet with its traffic line and link lists
+   COLOUR white ground, black ink, cobalt for selection and actions, pale cobalt zones, red only for flags
    TYPE Space Grotesk 600 + Inter
-   LAYOUT laptop: cobalt strip with title + key figures, funnel left and end-day chart right, then filters and table; phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#5b6170,#9aa1b5);--line:light-dark(#dfe3ee,#232a40);--zone:light-dark(#eef2ff,#121831);--cob:light-dark(#1240e0,#5b82ff);--cobdeep:light-dark(#1240e0,#13227a);--oncob:#ffffff;--warn:light-dark(#b45309,#f0a54a);--star:light-dark(#d97706,#fbbf24)}
+   LAYOUT laptop: filter strip on top, full-width table, bottom action bar when rows are selected; phone: stacked rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#5b6170,#9aa1b5);--line:light-dark(#dfe3ee,#232a40);--zone:light-dark(#eef2ff,#121831);--cob:light-dark(#1240e0,#5b82ff);--onc:#fff;--warn:light-dark(#b45309,#f0a54a);--bad:light-dark(#c0262d,#ff6b6b);--sel:light-dark(#e3e9ff,#18234a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 a{color:var(--cob)}
-.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-.strip{background:var(--cobdeep);color:var(--oncob);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
-.strip .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
-h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;font-weight:600}
-.strip p{margin:0;opacity:.88;max-width:62ch}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.25)}
-.kpis div{background:var(--cobdeep);padding:10px 12px}
-.kpis b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
-.kpis span{font-size:13px;opacity:.85}
-.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
-h2{font-size:20px;margin:0 0 4px;font-weight:600}
-.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
-.fn{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:4px 12px;align-items:center;font-size:13px}
-.fn .bar{height:14px;background:var(--zone);position:relative}
-.fn .bar i{position:absolute;inset:0 auto 0 0;background:var(--cob)}
-.fn .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
-.fn .last{font-weight:600;color:var(--ink)}
-.days{display:flex;align-items:flex-end;gap:6px;height:190px;border-bottom:1px solid var(--ink);padding-top:18px}
-.day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;position:relative}
-.day .c{background:var(--cob);width:100%}
-.day.end .c{background:var(--line)}
-.day em{font-style:normal;font-variant-numeric:tabular-nums;margin-bottom:3px}
-.dl{display:flex;gap:6px}.dl span{flex:1;text-align:center;font-size:12px;color:var(--mute);padding-top:4px}
-.ctl{background:var(--zone);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;padding:14px;margin-bottom:12px}
-.ctl label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
-.ctl label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink);min-height:38px}
-.ctl input,.ctl select{font:16px Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:3px}
-.ctl input[type=number]{width:6.5em}
-#q{width:14em}
-.count{margin-left:auto;font-size:13px;color:var(--mute);align-self:center}
-.scroll{overflow-x:auto;border-top:2px solid var(--ink)}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--zone);border-bottom:1px solid var(--line);padding-block:12px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--zone);z-index:6}
+.stats{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:10px;font-size:13px;color:var(--mute)}
+.stats b{font:600 20px "Space Grotesk",sans-serif;color:var(--ink);margin-right:5px;font-variant-numeric:tabular-nums}
+.stats .hl b{color:var(--cob)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+.ctl label{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mute)}
+.ctl label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink);min-height:36px;font-size:14px}
+.ctl input,.ctl select{font:16px Inter,sans-serif;padding:5px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:3px}
+.ctl input[type=number]{width:6em}
+#q{width:13em}
+.scroll{overflow-x:auto;margin-top:6px}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
-th{text-align:right;font-weight:600;font-size:12.5px;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th{text-align:right;font-weight:600;font-size:12.5px;padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap;cursor:pointer;user-select:none;background:var(--bg)}
 th.l,td.l{text-align:left}
 th[aria-sort]{color:var(--cob)}
-td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.dom{font-weight:600}
-td.dom a{text-decoration:none;color:var(--ink)}
-td.dom a:hover{color:var(--cob);text-decoration:underline}
+td{padding:6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.on td{background:var(--sel)}
 tr.ended td{color:var(--mute)}
 tr.ended .left{color:var(--warn)}
-.refs{white-space:normal;min-width:15em;font-size:12.5px;color:var(--mute)}
+td.ck,th.ck{width:36px;text-align:center;cursor:default}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--cob);cursor:pointer;vertical-align:middle}
+.dom{font:600 14px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
+.dom:hover{color:var(--cob);text-decoration:underline}
+.refs{white-space:normal;min-width:14em;font-size:12.5px;color:var(--mute)}
 .refs b{font-weight:500;color:var(--ink)}
-.tag{display:inline-block;font-size:11.5px;padding:0 5px;border:1px solid var(--line);border-radius:2px;color:var(--mute);margin-left:6px;font-weight:500}
-.st{background:none;border:0;cursor:pointer;font-size:18px;line-height:1;color:var(--line);padding:4px;min-width:32px;min-height:32px}
-.st.on{color:var(--star)}
+.tag{display:inline-block;font-size:11px;padding:0 5px;border:1px solid var(--line);border-radius:2px;color:var(--mute);margin-left:6px;font-weight:500;vertical-align:1px}
+.tag.a{border-color:var(--cob);color:var(--cob)}
+.tag.f{border-color:var(--bad);color:var(--bad)}
 .more{display:block;margin:14px auto 0;font:500 15px Inter,sans-serif;padding:10px 22px;border:1px solid var(--cob);color:var(--cob);background:var(--bg);cursor:pointer;border-radius:3px}
-.starbox{margin-top:18px;background:var(--zone);padding:14px}
-.starbox textarea{width:100%;min-height:70px;font:13px ui-monospace,monospace;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
-.sch{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
-.sch>div:first-child{flex:1 1 30em}
-.sbtn{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-#go{font:600 15px Inter,sans-serif;padding:11px 18px;border:0;background:var(--cob);color:#fff;cursor:pointer;border-radius:3px;min-height:44px}
-#go:disabled{background:var(--line);color:var(--mute);cursor:default}
-.reqs{margin-top:10px;font-size:13px;display:grid;gap:4px}
-.reqs div{display:flex;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--line);padding-top:4px}
-.pill{font-size:12px;padding:0 7px;border-radius:9px;border:1px solid currentColor}
-.p-pending{color:var(--warn)}.p-running{color:var(--cob)}.p-done{color:var(--mute)}.p-error{color:#c0262d}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
-.card{border-top:2px solid var(--ink);padding-top:10px;display:grid;gap:10px;font-size:13px}
-.card h3{margin:0;font:600 18px/1.2 "Space Grotesk",sans-serif;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.card h3 small{font:400 12px Inter,sans-serif;color:var(--mute)}
-.mx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.mx div{background:var(--zone);padding:6px 8px}
-.mx b{display:block;font:600 17px "Space Grotesk",sans-serif;white-space:nowrap}
-.mx span{font-size:11.5px;color:var(--mute)}
-.flag{color:#c0262d;font-weight:600}
-.ok{color:var(--cob);font-weight:600}
-.hist{display:flex;align-items:flex-end;gap:2px;height:46px;border-bottom:1px solid var(--line)}
-.hist i{flex:1;background:var(--cob);min-height:1px}
-.hist i.low{background:var(--warn)}
-.hl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
-.spark{height:46px;position:relative}.spark svg{position:absolute;inset:0;width:100%;height:100%}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:1px 10px;font-size:12.5px}
+.act{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--ink);color:var(--bg);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
+.act .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.act .grow{flex:1 1 16em;font-size:14px}
+.act .grow b{font:600 18px "Space Grotesk",sans-serif}
+.act small{display:block;opacity:.75;font-size:12.5px}
+.btn{font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:3px;cursor:pointer;border:1px solid transparent;min-height:42px}
+.btn.p{background:var(--cob);color:var(--onc)}
+.btn.p:disabled{opacity:.45;cursor:default}
+.btn.g{background:transparent;color:inherit;border-color:currentColor}
+dialog{border:0;padding:0;width:min(920px,100vw - 24px);max-height:calc(100svh - 24px);background:var(--bg);color:var(--ink);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,12,30,.55)}
+.mh{position:sticky;top:0;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:16px 18px 12px;border-bottom:1px solid var(--line);z-index:1}
+.mh h2{margin:0;font-size:24px;flex:1 1 auto;overflow-wrap:anywhere}
+.x{font-size:22px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer;min-width:40px;min-height:40px}
+.mb{padding:14px 18px 20px;display:grid;gap:18px}
+.mb h3{margin:0 0 6px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:6px}
+.grid div{background:var(--zone);padding:7px 9px}
+.grid b{display:block;font:600 17px "Space Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid span{font-size:11.5px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:2px 12px;font-size:13px}
 .kv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kv .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
-.kv .sp{color:#c0262d}
-.card h4{margin:0 0 3px;font:600 12.5px Inter,sans-serif;color:var(--mute)}
-.sr{font-size:11.5px;color:var(--cob);text-decoration:none;font-weight:600;margin-left:6px}
-.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;font-size:14px;color:var(--ink)}
-.notes p{margin:0 0 8px}
-.notes strong{font-weight:600}
-@media(max-width:860px){.strip .wrap,.top,.notes{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.kpis b{font-size:21px}#q{width:100%}.ctl label:first-child{flex-basis:100%}.days{height:150px}.dl span{font-size:10.5px}}
+.kv .sp{color:var(--bad)}
+.flags{font-size:14px}
+.flag{color:var(--bad);font-weight:600}.ok{color:var(--cob);font-weight:600}
+.spark{height:90px;position:relative;border-bottom:1px solid var(--line)}.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.hl2{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.ah{background:var(--zone);padding:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.ah p{margin:0;flex:1 1 18em;font-size:14px}
+.sub{color:var(--mute);font-size:13px;margin:0}
+details.notes{margin-top:28px;font-size:14px;max-width:78ch}
+details.notes summary{cursor:pointer;font-weight:600}
+details.notes p{margin:6px 0}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#q{width:100%}.ctl label:first-child{flex-basis:100%}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:36px minmax(0,1fr);padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 4px}.stack td.ck{grid-row:span 12}.stack td:not(.ck){display:flex;justify-content:space-between;gap:12px}.stack td:not(.ck)::before{content:attr(data-l);color:var(--mute)}.stack td.dc::before{content:none}.refs{min-width:0}}
 </style>
 
-<header class="strip band"><div class="wrap">
-  <div>
-    <h1 id="h1">.com aday listesi</h1>
-    <p id="lede">GoDaddy Auctions envanterinden ücretsiz ön elemeyle çıkan liste. Ahrefs henüz çağrılmadı; metrikler GoDaddy dosyasındaki yaş, fiyat ve Semrush alanları.</p>
-  </div>
-  <div class="kpis">
-    <div><b id="k1">–</b><span>envanterdeki ilan</span></div>
-    <div><b id="k2">–</b><span>elemeden geçen</span></div>
-    <div><b id="k3">–</b><span>açık artırması sürüyor</span></div>
-  </div>
-</div></header>
-
-<section class="band"><div class="wrap top">
-  <div>
-    <h2>Kurallar listeyi nasıl daralttı</h2>
-    <p class="sub">Her satır, kuralın ardından kalan ilan sayısı (log ölçek). Sayı, o kurala ilk takılanlar.</p>
-    <div class="fn" id="fn"></div>
-  </div>
-  <div>
-    <h2>Adaylar hangi gün bitiyor</h2>
-    <p class="sub">Açık artırma bitiş günü (UTC). Gri sütunlar bitmiş günler.</p>
-    <div class="days" id="days"></div>
-    <div class="dl" id="dl"></div>
-  </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
+<div class="bar band"><div class="wrap">
+  <div class="stats" id="stats"><span><b>–</b>aday</span></div>
   <form class="ctl" id="f" onsubmit="return false">
     <label>Domain ara<input id="q" type="search" placeholder="ör. kitchen" autocomplete="off"></label>
     <label>Tür<select id="t"><option value="">Hepsi</option><option value="Bid">Bid (expiring)</option><option value="BuyNow">BuyNow (closeout)</option></select></label>
@@ -137,189 +96,187 @@ tr.ended .left{color:var(--warn)}
     <label>Maks. fiyat $<input id="px" type="number" min="0" placeholder="sınırsız"></label>
     <label class="ck"><input id="open" type="checkbox" checked> Sadece süren</label>
     <label class="ck"><input id="refs" type="checkbox"> Temiz ref var</label>
-    <label class="ck"><input id="stars" type="checkbox"> Sadece yıldızlı</label>
-    <span class="count" id="cnt"></span>
+    <label class="ck"><input id="ah" type="checkbox"> Ahrefs'i çekilmiş</label>
+    <label class="ck"><input id="sel" type="checkbox"> Sadece seçili</label>
   </form>
+</div></div>
+
+<main class="band"><div class="wrap">
   <div class="scroll"><table class="stack">
     <thead><tr id="hd"></tr></thead>
-    <tbody id="tb"></tbody>
+    <tbody id="tb"><tr><td class="l" colspan="12" style="padding:24px 6px">Yükleniyor…</td></tr></tbody>
   </table></div>
-  <button class="more" id="more" type="button">100 tane daha göster</button>
+  <button class="more" id="more" type="button" hidden>100 tane daha göster</button>
+  <details class="notes">
+    <summary>Metrikleri okurken</summary>
+    <p><b>Semrush AS</b> GoDaddy dosyasındaki en kullanışlı ücretsiz sinyal. <b>Semrush ref. domain</b> sayısı şişkin: her süresi dolan domaine link veren domain-listesi siteleri yüzünden .com medyanı ~1.900. <b>Temiz ref</b>, Semrush'ın ilk 3 ref. domaininden bu siteler çıkınca kalanlar.</p>
+    <p><b>Ahrefs</b> verisi sadece çektiğin domainlerde var. Spam anchor oranı ilk 10 anchor'ın ref. domain ağırlıklı payı; kumar, ilaç, kripto, SEO-link satışı terimleri ve Asya alfabeleri sayılır. Wayback kontrolü henüz yok.</p>
+  </details>
+</div></main>
 
-  <div class="starbox" id="ahrefs-call">
-    <div class="sch">
-      <div>
-        <h2>Ahrefs'ten çek</h2>
-        <p class="sub" id="calldesc">Tabloda ☆ ile seçtiklerin için Ahrefs verisi çekilir.</p>
-      </div>
-      <div class="sbtn">
-        <button type="button" id="go" disabled>Seçili domain yok</button>
-        <span id="gom" class="sub"></span>
-      </div>
-    </div>
-    <textarea id="sl" readonly placeholder="Henüz seçim yok. Tablodaki ☆ ile işaretle."></textarea>
-    <div id="reqs" class="reqs"></div>
+<div class="act band" id="act" hidden><div class="wrap">
+  <div class="grow"><b id="an">0</b> domain seçili <small id="as2"></small></div>
+  <button class="btn g" type="button" id="clr">Seçimi temizle</button>
+  <button class="btn p" type="button" id="go">Ahrefs'ten çek</button>
+</div></div>
+
+<dialog id="dlg" aria-labelledby="mt">
+  <div class="mh">
+    <h2 id="mt"></h2>
+    <a class="btn p" id="gd" href="#" target="_blank" rel="noopener">GoDaddy'de aç ↗</a>
+    <button class="x" type="button" id="cls" aria-label="Kapat">✕</button>
   </div>
-</div></section>
-
-<section class="band" id="results" hidden><div class="wrap">
-  <h2>Ahrefs sonuçları</h2>
-  <p class="sub" id="rsub"></p>
-  <div class="cards" id="cards"></div>
-</div></section>
-
-<section class="band" style="background:var(--zone)"><div class="wrap">
-  <h2 style="margin-bottom:12px">Metrikleri okurken</h2>
-  <div class="notes">
-    <div>
-      <p><strong>Semrush AS</strong> en kullanışlı ücretsiz sinyal. Tüm .com ilanların %89'unda değer 2, sadece ~2.100 domainde 5 ve üstü.</p>
-      <p><strong>Semrush ref. domain sayısı şişkin.</strong> Tüm .com ilanlarda medyan ~1.900. Sebep, her süresi dolan domaine link veren domain-listesi siteleri (seo-revealed.club, best-seo-domains.com, bye.fyi…). Tek başına kalite göstergesi değil.</p>
-      <p><strong>Temiz ref</strong>, Semrush'ın ilk 3 referans domaininden bu liste sitelerini çıkarınca kalanlar. Wikipedia, gazete, .gov ya da .edu görüyorsan gerçek geçmiş ihtimali yüksek.</p>
-    </div>
-    <div>
-      <p><strong>Majestic alanları</strong> (TF, CF, backlink) bu envanterde her kayıtta 0. Kullanılmıyor.</p>
-      <p><strong>Yaş</strong> GoDaddy'nin verdiği yıl. Kesintisiz geçmiş anlamına gelmiyor; arada düşüp başkasına geçmiş olabilir. Bunu Wayback kontrolü ayırt edecek.</p>
-      <p><strong>Ahrefs</strong> sadece seçip çektiğin domainler için var; tablodaki DR kolonu onlarda dolar. Wayback kontrolü henüz yok (bu ortamdan web.archive.org'a bağlantı kesiliyor), spam geçmişi olan domainler listede olabilir.</p>
-    </div>
-  </div>
-</div></section>
+  <div class="mb" id="mb"></div>
+</dialog>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('tr-TR');
-const n=v=>v==null?'–':nf.format(v);
+const n=v=>v==null||v===''?'–':nf.format(v);
 const usd=v=>v==null?'–':'$'+nf.format(Math.round(v));
-const RULES={tld_not_com:'.com değil',adult:'Yetişkin içerik',name_too_long:'Ad 25+ karakter',too_many_hyphens:"2'den fazla tire",mixed_alnum:'Rakam+harf karışık uzun ad',spam_name:'Adda spam terimi',unknown_age:'Yaş bilinmiyor',low_age:'Yaş < 8 yıl',low_authority:'Semrush AS < 5',seen_before:'Önceki gün işlendi'};
-const COLS=[
- ['st','',r=>'',0],
- ['domain','Domain',null,1],
- ['auction_end','Kalan',null,0],
- ['price','Fiyat',null,0],
- ['bids','Teklif',null,0],
- ['domain_age','Yaş',null,0],
- ['ahrefs_dr','DR',null,0],
- ['semrush_as','AS',null,0],
- ['semrush_ref_domains','Ref. dom.',null,0],
- ['semrush_backlinks','Backlink',null,0],
- ['semrush_search_volume','Arama hac.',null,0],
- ['clean_refs','Temiz ref (Semrush ilk 3)',null,1]];
-let SR={},DB=null,REQS=[];
-let D=[],C={},sortK='semrush_as',sortDir=-1,shown=100,stars=new Set();
-try{stars=new Set(JSON.parse(localStorage.getItem('edf-stars')||'[]'))}catch(e){}
-const saveStars=()=>{try{localStorage.setItem('edf-stars',JSON.stringify([...stars]))}catch(e){};$('sl').value=[...stars].sort().join('\n');if(typeof renderGo==='function')renderGo()};
-const now=Date.now();
+const EST=550;
+const STATUS={pending:'sırada',running:'çekiliyor',done:'tamam',error:'hata'};
+const COLS=[['ck','',0],['domain','Domain',1],['auction_end','Kalan',0],['price','Fiyat',0],['bids','Teklif',0],['domain_age','Yaş',0],['ahrefs_dr','DR',0],['semrush_as','AS',0],['semrush_ref_domains','Ref. dom.',0],['semrush_backlinks','Backlink',0],['semrush_search_volume','Arama hac.',0],['clean_refs','Temiz ref (Semrush ilk 3)',1]];
+let D=[],BY={},META={},SR={},REQS=[],BUD=null,DB=null,CM=null;
+let sortK='semrush_as',sortDir=-1,shown=100,sel=new Set(),cur=null,rendered=[];
+try{sel=new Set(JSON.parse(localStorage.getItem('edf-sel')||localStorage.getItem('edf-stars')||'[]'))}catch(e){}
+const saveSel=()=>{try{localStorage.setItem('edf-sel',JSON.stringify([...sel]))}catch(e){}};
+const now=()=>Date.now();
 const left=ms=>{if(ms<=0)return'bitti';const h=Math.floor(ms/36e5);return h>=24?Math.floor(h/24)+'g '+(h%24)+'s':h+'s '+Math.floor(ms%36e5/6e4)+'d'};
+const pending=d=>REQS.find(q=>(q.status==='pending'||q.status==='running')&&(q.domains||[]).includes(d));
 
 function head(){
-  $('hd').innerHTML=COLS.map(([k,l,,isL])=>`<th data-k="${k}" class="${isL?'l':''}"${k===sortK?` aria-sort="${sortDir<0?'descending':'ascending'}"`:''}>${esc(l)}${k===sortK?(sortDir<0?' ↓':' ↑'):''}</th>`).join('');
+  $('hd').innerHTML=COLS.map(([k,l,isL])=>k==='ck'?`<th class="ck"><input type="checkbox" id="all" aria-label="Görünenlerin hepsini seç"></th>`:`<th data-k="${k}" class="${isL?'l':''}"${k===sortK?` aria-sort="${sortDir<0?'descending':'ascending'}"`:''}>${esc(l)}${k===sortK?(sortDir<0?' ↓':' ↑'):''}</th>`).join('');
 }
 function filt(){
   const q=$('q').value.trim().toLowerCase(),t=$('t').value,as=+$('as').value||0,age=+$('age').value||0,px=$('px').value===''?Infinity:+$('px').value;
-  const op=$('open').checked,rf=$('refs').checked,so=$('stars').checked;
-  return D.filter(r=>(!q||r.domain.includes(q))&&(!t||r.auction_type===t)&&r.semrush_as>=as&&r.domain_age>=age&&r.price<=px&&(!op||r.endMs>now)&&(!rf||r.clean_refs.length)&&(!so||stars.has(r.domain)));
+  const op=$('open').checked,rf=$('refs').checked,ah=$('ah').checked,so=$('sel').checked,t0=now();
+  return D.filter(r=>(!q||r.domain.includes(q))&&(!t||r.auction_type===t)&&r.semrush_as>=as&&r.domain_age>=age&&r.price<=px&&(!op||r.endMs>t0)&&(!rf||r.clean_refs.length)&&(!ah||SR[r.domain])&&(!so||sel.has(r.domain)));
 }
 function render(){
-  const k=sortK==='auction_end'?'endMs':sortK==='clean_refs'?'nrefs':sortK;
+  const k=sortK==='auction_end'?'endMs':sortK==='clean_refs'?'nrefs':sortK,t0=now();
   D.forEach(r=>{r.ahrefs_dr=SR[r.domain]?SR[r.domain].dr:-1});
   const rows=filt().sort((a,b)=>{const x=a[k],y=b[k];return (x>y?1:x<y?-1:0)*sortDir||b.semrush_as-a.semrush_as});
-  $('cnt').textContent=nf.format(rows.length)+' aday';
-  $('tb').innerHTML=rows.slice(0,shown).map(r=>{
-    const end=r.endMs<=now;
+  rendered=rows.slice(0,shown);
+  const open=D.filter(r=>r.endMs>t0).length;
+  $('stats').innerHTML=`<span class="hl"><b>${nf.format(rows.length)}</b>filtreye uyan</span><span><b>${nf.format(D.length)}</b>ön elemeden geçen</span><span><b>${nf.format(open)}</b>açık artırması süren</span><span><b>${nf.format(Object.keys(SR).length)}</b>Ahrefs'i çekilmiş</span><span><b>${nf.format(META.total||0)}</b>envanterdeki ilan (${esc(META.snapshot||'')})</span>`;
+  $('tb').innerHTML=rendered.map(r=>{
+    const end=r.endMs<=t0,on=sel.has(r.domain),s=SR[r.domain];
     const refs=r.clean_refs.length?r.clean_refs.map(x=>`<b>${esc(x)}</b>`).join(', '):'–';
-    return `<tr class="${end?'ended':''}">
-<td><button type="button" class="st${stars.has(r.domain)?' on':''}" data-d="${esc(r.domain)}" aria-label="Yıldızla">${stars.has(r.domain)?'★':'☆'}</button></td>
-<td class="l dom" data-l="Domain"><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.domain)}</a>${r.auction_type==='BuyNow'?'<span class="tag">closeout</span>':''}${SR[r.domain]?`<a class="sr" href="#sr-${esc(r.domain)}">Ahrefs ↓</a>`:''}</td>
-<td data-l="Kalan" class="left" title="${esc(r.auction_end)}">${esc(left(r.endMs-now))}</td>
+    const fl=s&&(s.spam_anchor_ratio>=0.2||s.traffic_crash||s.refs_spam)?'<span class="tag f">işaret</span>':'';
+    return `<tr class="${end?'ended':''}${on?' on':''}" data-d="${esc(r.domain)}">
+<td class="ck"><input type="checkbox" class="rc" ${on?'checked':''} aria-label="Seç"></td>
+<td class="l dc" data-l="Domain"><button type="button" class="dom">${esc(r.domain)}</button>${r.auction_type==='BuyNow'?'<span class="tag">closeout</span>':''}${s?'<span class="tag a">Ahrefs</span>':pending(r.domain)?'<span class="tag">sırada</span>':''}${fl}</td>
+<td data-l="Kalan" class="left" title="${esc(r.auction_end)}">${esc(left(r.endMs-t0))}</td>
 <td data-l="Fiyat">${usd(r.price)}</td><td data-l="Teklif">${n(r.bids)}</td><td data-l="Yaş">${n(r.domain_age)}</td>
-<td data-l="DR">${r.ahrefs_dr>=0?`<b>${esc(r.ahrefs_dr)}</b>`:'–'}</td><td data-l="AS"><b>${n(r.semrush_as)}</b></td><td data-l="Ref. dom.">${n(r.semrush_ref_domains)}</td><td data-l="Backlink">${n(r.semrush_backlinks)}</td>
-<td data-l="Arama hac.">${n(r.semrush_search_volume)}</td>
-<td class="l refs" data-l="Temiz ref">${refs}</td></tr>`}).join('')||'<tr><td colspan="12" class="l" style="padding:24px 6px">Bu filtrelerle aday yok.</td></tr>';
+<td data-l="DR">${s?`<b>${esc(s.dr)}</b>`:'–'}</td><td data-l="AS"><b>${n(r.semrush_as)}</b></td><td data-l="Ref. dom.">${n(r.semrush_ref_domains)}</td><td data-l="Backlink">${n(r.semrush_backlinks)}</td>
+<td data-l="Arama hac.">${n(r.semrush_search_volume)}</td><td class="l refs" data-l="Temiz ref">${refs}</td></tr>`}).join('')||'<tr><td colspan="12" class="l" style="padding:24px 6px">Bu filtrelerle aday yok.</td></tr>';
   $('more').hidden=rows.length<=shown;
+  const all=$('all');if(all){const c=rendered.filter(r=>sel.has(r.domain)).length;all.checked=c>0&&c===rendered.length;all.indeterminate=c>0&&c<rendered.length}
+  renderAct();
 }
-function charts(d){
-  const steps=[];let rem=d.total;
-  for(const [r,c] of d.funnel){rem-=c;steps.push([RULES[r]||r,c,rem])}
-  const lg=v=>Math.log10(Math.max(v,1))/Math.log10(d.total);
-  $('fn').innerHTML=`<span>Envanter</span><span class="bar"><i style="width:100%"></i></span><span class="v last">${n(d.total)}</span>`+
-    steps.map(([l,c,rm],i)=>`<span>${esc(l)} <span class="v">−${n(c)}</span></span><span class="bar"><i style="width:${(lg(rm)*100).toFixed(1)}%"></i></span><span class="v${i===steps.length-1?' last':''}">${n(rm)}</span>`).join('');
-  const by={};D.forEach(r=>{const k=r.auction_end.slice(0,10);by[k]=(by[k]||0)+1});
-  const ks=Object.keys(by).sort(),mx=Math.max(...Object.values(by));
-  const today=new Date(now).toISOString().slice(0,10);
-  $('days').innerHTML=ks.map(k=>`<div class="day${k<today?' end':''}"><em>${by[k]}</em><div class="c" style="height:${by[k]/mx*82}%"></div></div>`).join('');
-  $('dl').innerHTML=ks.map(k=>`<span>${+k.slice(8)}.${+k.slice(5,7)}</span>`).join('');
+function budgetLine(){return BUD?`Anahtarda kalan ${nf.format(BUD.key_limit-BUD.key_used)} / ${nf.format(BUD.key_limit)} birim, yenilenme ${esc(String(BUD.reset||'').slice(0,10))}.`:''}
+function renderAct(){
+  const todo=[...sel].filter(d=>!SR[d]&&!pending(d));
+  $('act').hidden=!sel.size;
+  $('an').textContent=nf.format(sel.size);
+  const last=REQS[0];
+  $('as2').textContent=(todo.length?`${todo.length} tanesi için ~${nf.format(todo.length*EST)} Ahrefs birimi. `:'Seçilenlerin hepsi çekilmiş ya da sırada. ')+budgetLine()+(last?` Son istek: ${STATUS[last.status]||last.status}${last.note?' ('+last.note+')':''}.`:'');
+  const g=$('go');g.disabled=!DB||!todo.length;g.textContent=!DB?'İstek gönderilemiyor':`${todo.length} domain için Ahrefs'ten çek`;
 }
-fetch('candidates.json').then(r=>r.json()).then(d=>{
-  D=d.rows.map(a=>{const o={};d.cols.forEach((c,i)=>o[c]=a[i]);o.endMs=Date.parse(o.auction_end);o.nrefs=o.clean_refs.length;return o});
-  const open=D.filter(r=>r.endMs>now).length;
-  const [y,m,dd]=d.snapshot.split('-');
-  $('h1').textContent=`${nf.format(d.passed)} .com aday, ${nf.format(d.total)} ilandan`;
-  $('lede').textContent=`GoDaddy Auctions envanteri, ${+dd}.${+m}.${y} dosyası. Ücretsiz ön elemeden geçenler; Ahrefs henüz çağrılmadı. Metrikler GoDaddy dosyasındaki yaş, fiyat ve Semrush alanları.`;
-  $('k1').textContent=nf.format(d.total);$('k2').textContent=nf.format(d.passed);$('k3').textContent=nf.format(open);
-  charts(d);head();render();saveStars();
-}).catch(e=>{$('tb').innerHTML='<tr><td class="l">Veri yüklenemedi.</td></tr>'});
-$('hd').addEventListener('click',e=>{const th=e.target.closest('th');if(!th||th.dataset.k==='st')return;const k=th.dataset.k;if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=k==='domain'||k==='price'||k==='auction_end'?1:-1}head();render()});
-$('f').addEventListener('input',()=>{shown=100;render()});
-$('more').addEventListener('click',()=>{shown+=100;render()});
-$('tb').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const d=b.dataset.d;stars.has(d)?stars.delete(d):stars.add(d);saveStars();b.classList.toggle('on');b.textContent=stars.has(d)?'★':'☆'});
-const EST=550;
-const STATUS={pending:'sırada',running:'çekiliyor',done:'tamam',error:'hata'};
-function renderGo(){
-  const todo=[...stars].filter(d=>!SR[d]);
-  const b=$('go');
-  b.disabled=!DB||!todo.length;
-  b.textContent=!DB?'Bu görünümde istek gönderilemiyor':todo.length?`${todo.length} domain için Ahrefs'ten çek`:(stars.size?'Seçilenlerin hepsi çekildi':'Seçili domain yok');
-  const bud=BUD?` Anahtarda kalan: ${nf.format(BUD.key_limit-BUD.key_used)} / ${nf.format(BUD.key_limit)} birim (yenilenme ${esc(String(BUD.reset||'').slice(0,10))}).`:'';
-  $('calldesc').textContent=`Tabloda ☆ ile seçtiklerin için DR, canlı ve tüm zamanlar ref. domain, en güçlü 20 ref. domain, en çok kullanılan 10 anchor ve 24 aylık organik trafik çekilir. Domain başına yaklaşık ${nf.format(EST)} Ahrefs birimi; bu seçim ~${nf.format(todo.length*EST)} birim.${bud}`;
-}
-function renderReqs(){
-  $('reqs').innerHTML=REQS.map(q=>`<div><span class="pill p-${esc(q.status)}">${esc(STATUS[q.status]||q.status)}</span><span>${esc(String(q.created||'').slice(0,16).replace('T',' '))}</span><span>${esc((q.domains||[]).length)} domain</span>${q.units?`<span>${nf.format(q.units)} birim</span>`:''}${q.note?`<span>${esc(q.note)}</span>`:''}</div>`).join('');
+async function request(domains,btn){
+  if(!DB||!domains.length)return'';
+  btn.disabled=true;
+  let ref;
+  try{ref=await DB.collection('requests').add({domains,status:'pending',created:new Date().toISOString(),est_units:domains.length*EST})}
+  catch(e){btn.disabled=false;return 'İstek kaydedilemedi ('+(e&&e.code||'hata')+').'}
+  let msg='İstek kaydedildi.';
+  try{
+    if(CM&&(await CM.canSendToClaude())==='available'){
+      const anchor=await CM.anchorFor(btn);
+      const list=domains.slice(0,40).join(', ')+(domains.length>40?` … (+${domains.length-40})`:'');
+      await CM.sendToClaude({anchor,text:`Ahrefs isteği ${ref.id}: ${domains.length} domain — ${list}`});
+      msg='İstek kaydedildi ve Claude\'a gönderildi; sonuçlar birkaç dakika içinde burada görünür.';
+    }else msg='İstek kaydedildi. Sohbette "Ahrefs isteğini çalıştır" yaz.';
+  }catch(e){msg='İstek kaydedildi ama Claude\'a iletilemedi. Sohbette "Ahrefs isteğini çalıştır" yaz.'}
+  return msg;
 }
 function spark(h){
-  if(!h||h.length<2)return'<p class="sub">Trafik geçmişi yok.</p>';
+  if(!h||h.length<2)return'<p class="sub">Trafik geçmişi yok ya da tek ay.</p>';
   const mx=Math.max(1,...h.map(x=>x[1]));
-  const pts=h.map((x,i)=>`${(i/(h.length-1)*100).toFixed(2)},${(38-x[1]/mx*36).toFixed(2)}`).join(' ');
-  return `<div class="spark"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--cob)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div><div class="hl"><span>${esc(h[0][0])}</span><span>zirve ${n(mx)}</span><span>${esc(h[h.length-1][0])}</span></div>`;
+  const pts=h.map((x,i)=>`${(i/(h.length-1)*100).toFixed(2)},${(86-x[1]/mx*80).toFixed(2)}`).join(' ');
+  return `<div class="spark"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--cob)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div><div class="hl2"><span>${esc(h[0][0])}</span><span>zirve ${n(mx)} / ay</span><span>${esc(h[h.length-1][0])}</span></div>`;
 }
-function renderCards(){
-  const ds=Object.values(SR).sort((a,b)=>(b.dr||0)-(a.dr||0));
-  $('results').hidden=!ds.length;
-  $('rsub').textContent=`${ds.length} domain çekildi. Spam anchor oranı ilk 10 anchor'ın ref. domain ağırlıklı payı; DR 20+ ve DR < 5 sayıları en güçlü 20 ref. domain içinden.`;
-  $('cards').innerHTML=ds.map(s=>{
-    const flags=[];
-    if(s.spam_anchor_ratio>=0.2)flags.push(`spam anchor %${Math.round(s.spam_anchor_ratio*100)}`);
-    if(s.traffic_crash)flags.push('trafik çöküşü');
-    if(s.refs_spam)flags.push(`${s.refs_spam} spam ref. domain`);
-    const refs=(s.top_refs||[]).slice(0,8).map(r=>`<span>${esc(r[0])}</span><span class="n">DR ${esc(r[1])}</span><span class="n">${esc(String(r[4]||'').slice(0,4))}</span>`).join('');
-    const anc=(s.anchors||[]).map(a=>`<span class="${a[2]?'sp':''}" title="${esc(a[0])}">${esc(a[0])||'(boş)'}</span><span class="n">${n(a[1])} RD</span><span class="n"></span>`).join('');
-    return `<article class="card" id="sr-${esc(s.domain)}">
-<h3>${esc(s.domain)} <small>${esc(String(s.fetched||'').slice(0,10))} · ${n(s.units)} birim</small></h3>
-<div class="mx"><div><b>${esc(s.dr)}</b><span>DR</span></div><div><b>${n(s.live_refdomains)}</b><span>canlı ref. dom.</span></div><div><b>${n(s.all_time_refdomains)}</b><span>tüm zamanlar</span></div><div><b>${n(s.refs_dr20)}/${n((s.top_refs||[]).length)}</b><span>DR 20+ (ilk 20)</span></div></div>
-<div>${flags.length?`<span class="flag">${esc(flags.join(', '))}</span>`:'<span class="ok">Spam işareti yok</span>'}</div>
-<div><h4>Organik trafik (aylık)</h4>${spark(s.history)}</div>
-<div><h4>En güçlü ref. domainler · son görülme yılı</h4><div class="kv">${refs||'<span>–</span>'}</div></div>
-<div><h4>En çok kullanılan anchor'lar</h4><div class="kv">${anc||'<span>–</span>'}</div></div>
-</article>`}).join('');
+function ahrefsBlock(d){
+  const s=SR[d];
+  if(!s){
+    const p=pending(d);
+    return `<section class="ah"><p>${p?`Ahrefs isteği ${esc(STATUS[p.status]||p.status)}.`:`Bu domain için Ahrefs verisi yok. Tek domain ~${nf.format(EST)} birim. ${budgetLine()}`}</p>${p?'':`<button class="btn p" type="button" id="one"${DB?'':' disabled'}>Ahrefs'ten çek</button>`}<span class="sub" id="onem"></span></section>`;
+  }
+  const flags=[];
+  if(s.spam_anchor_ratio>=0.2)flags.push(`spam anchor %${Math.round(s.spam_anchor_ratio*100)}`);
+  if(s.traffic_crash)flags.push('organik trafik çökmüş');
+  if(s.refs_spam)flags.push(`${s.refs_spam} spam ref. domain`);
+  const refs=(s.top_refs||[]).map(r=>`<span title="${esc(r[0])}">${esc(r[0])}</span><span class="n">DR ${esc(r[1])}</span><span class="n">${esc(String(r[3]||'').slice(0,4))}–${esc(String(r[4]||'').slice(0,4))}</span>`).join('');
+  const anc=(s.anchors||[]).map(a=>`<span class="${a[2]?'sp':''}" title="${esc(a[0])}">${esc(a[0])||'(boş)'}</span><span class="n">${n(a[1])} RD</span><span class="n"></span>`).join('');
+  return `<section><h3>Ahrefs <span class="sub">${esc(String(s.fetched||'').slice(0,10))} · ${n(s.units)} birim</span></h3>
+<div class="grid"><div><b>${esc(s.dr)}</b><span>Domain Rating</span></div><div><b>${n(s.live_refdomains)}</b><span>canlı ref. domain</span></div><div><b>${n(s.all_time_refdomains)}</b><span>tüm zamanlar ref. domain</span></div><div><b>${n(s.live_backlinks)}</b><span>canlı backlink</span></div><div><b>${n(s.all_time_backlinks)}</b><span>tüm zamanlar backlink</span></div><div><b>${n(s.refs_dr20)}/${n((s.top_refs||[]).length)}</b><span>DR 20+ (en güçlü ${n((s.top_refs||[]).length)})</span></div><div><b>${n(s.ahrefs_rank)}</b><span>Ahrefs Rank</span></div></div>
+<p class="flags" style="margin:10px 0 0">${flags.length?`<span class="flag">${esc(flags.join(' · '))}</span>`:'<span class="ok">Spam işareti yok</span>'}</p></section>
+<section><h3>Organik trafik (aylık, Ahrefs)</h3>${spark(s.history)}</section>
+<div class="two"><section><h3>En güçlü ref. domainler</h3><p class="sub" style="margin-bottom:4px">DR · ilk–son görülme yılı</p><div class="kv">${refs||'<span>–</span>'}</div></section>
+<section><h3>En çok kullanılan anchor'lar</h3><p class="sub" style="margin-bottom:4px">kırmızı: spam terimi</p><div class="kv">${anc||'<span>–</span>'}</div></section></div>`;
 }
-let BUD=null;
-$('go').addEventListener('click',async()=>{
-  const todo=[...stars].filter(d=>!SR[d]);
-  if(!DB||!todo.length)return;
-  $('go').disabled=true;
-  try{
-    await DB.collection('requests').add({domains:todo,status:'pending',created:new Date().toISOString(),est_units:todo.length*EST});
-    $('gom').textContent="İstek kaydedildi. Sohbette \"Ahrefs isteğini çalıştır\" yaz; sonuçlar bu sayfaya düşer.";
-  }catch(e){$('gom').textContent='İstek kaydedilemedi ('+(e&&e.code||'hata')+').'}
-  renderGo();
+function openModal(d){
+  const r=BY[d];if(!r)return;cur=d;
+  $('mt').textContent=d;
+  $('gd').href=/^https:\/\//.test(r.link)?r.link:'#';
+  const t0=now(),end=new Date(r.endMs);
+  const top=(r.semrush_top_refs||'').split(',').map(x=>x.trim()).filter(Boolean);
+  $('mb').innerHTML=`<section><h3>Açık artırma</h3><div class="grid">
+<div><b>${r.auction_type==='BuyNow'?'Closeout':'Expiring'}</b><span>${esc(r.auction_type)}</span></div>
+<div><b>${esc(left(r.endMs-t0))}</b><span>${esc(end.toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}))}</span></div>
+<div><b>${usd(r.price)}</b><span>mevcut fiyat</span></div><div><b>${n(r.bids)}</b><span>teklif</span></div><div><b>${n(r.domain_age)}</b><span>yaş (yıl)</span></div></div></section>
+<section><h3>GoDaddy dosyasındaki Semrush ve trafik verisi</h3><div class="grid">
+<div><b>${n(r.semrush_as)}</b><span>Semrush AS</span></div><div><b>${n(r.semrush_ref_domains)}</b><span>ref. domain (şişkin)</span></div><div><b>${n(r.semrush_backlinks)}</b><span>backlink</span></div><div><b>${n(r.semrush_indexed_pages)}</b><span>indeksli sayfa</span></div>
+<div><b>${n(r.semrush_search_volume)}</b><span>ad arama hacmi</span></div><div><b>${r.semrush_cpc==null?'–':'$'+esc(r.semrush_cpc)}</b><span>ad CPC</span></div><div><b>${n(r.pageviews)}</b><span>park görüntülenme/ay</span></div><div><b>${n(r.exact_match_tlds)}</b><span>aynı ad kayıtlı TLD</span></div><div><b>${n(r.developed_tlds)}</b><span>geliştirilmiş TLD</span></div></div>
+<p class="sub" style="margin-top:8px">Semrush ilk 3 ref. domain: ${top.map(x=>r.clean_refs.includes(x.toLowerCase())?`<b style="color:var(--ink)">${esc(x)}</b>`:esc(x)).join(', ')||'–'} <span>(kalın olanlar domain-listesi sitesi değil)</span></p></section>
+${ahrefsBlock(d)}`;
+  const one=$('one');
+  if(one)one.addEventListener('click',async()=>{$('onem').textContent=await request([d],one)});
+  if(!$('dlg').open)$('dlg').showModal();
+}
+fetch('candidates.json').then(r=>r.json()).then(d=>{
+  META={total:d.total,snapshot:d.snapshot};
+  D=d.rows.map(a=>{const o={};d.cols.forEach((c,i)=>o[c]=a[i]);o.endMs=Date.parse(o.auction_end);o.nrefs=o.clean_refs.length;BY[o.domain]=o;return o});
+  head();render();
+}).catch(()=>{$('tb').innerHTML='<tr><td class="l" colspan="12">Veri yüklenemedi.</td></tr>'});
+$('hd').addEventListener('click',e=>{
+  if(e.target.id==='all'){const on=e.target.checked;rendered.forEach(r=>on?sel.add(r.domain):sel.delete(r.domain));saveSel();render();return}
+  const th=e.target.closest('th');if(!th||!th.dataset.k)return;const k=th.dataset.k;if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=k==='domain'||k==='price'||k==='auction_end'?1:-1}head();render()});
+$('f').addEventListener('input',()=>{shown=100;render()});
+$('more').addEventListener('click',()=>{shown+=100;render()});
+$('tb').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-d]');if(!tr)return;const d=tr.dataset.d;
+  if(e.target.classList.contains('rc')){e.target.checked?sel.add(d):sel.delete(d);saveSel();tr.classList.toggle('on',e.target.checked);renderAct();const all=$('all');if(all){const c=rendered.filter(r=>sel.has(r.domain)).length;all.checked=c>0&&c===rendered.length;all.indeterminate=c>0&&c<rendered.length}return}
+  if(e.target.closest('.dom'))openModal(d);
 });
+$('clr').addEventListener('click',()=>{sel.clear();saveSel();render()});
+$('go').addEventListener('click',async()=>{const todo=[...sel].filter(d=>!SR[d]&&!pending(d));const m=await request(todo,$('go'));$('as2').textContent=m;});
+$('cls').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('close',()=>{cur=null});
 (async()=>{
-  const db=await window.claude?.use?.('db');
-  if(!db){renderGo();return}
-  DB=db;renderGo();
-  db.collection('ahrefs').onSnapshot(s=>{SR={};s.docs.forEach(d=>{SR[d.id]=d.data()});renderCards();render();renderGo()},()=>{});
-  db.collection('requests').orderBy('created','desc').limit(6).onSnapshot(s=>{REQS=s.docs.map(d=>({id:d.id,...d.data()}));renderReqs()},()=>{});
-  db.doc('meta/budget').onSnapshot(s=>{BUD=s.exists?s.data():null;renderGo()},()=>{});
+  const c=window.claude;
+  const [db,cm]=await Promise.all([c?.use?.('db')??null,c?.use?.('comments')??null]);
+  CM=cm;
+  if(!db){renderAct();return}
+  DB=db;renderAct();
+  const rer=()=>{render();if(cur&&$('dlg').open)openModal(cur)};
+  db.collection('ahrefs').onSnapshot(s=>{SR={};s.docs.forEach(x=>{SR[x.id]=x.data()});rer()},()=>{});
+  db.collection('requests').orderBy('created','desc').limit(20).onSnapshot(s=>{REQS=s.docs.map(x=>({id:x.id,...x.data()}));rer()},()=>{});
+  db.doc('meta/budget').onSnapshot(s=>{BUD=s.exists?s.data():null;renderAct()},()=>{});
 })();
 }
 </script>
