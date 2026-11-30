@@ -53,4 +53,13 @@ wayback:
 
 ahrefs:
   daily_unit_cap_env: AHREFS_DAILY_UNIT_CAP
+  reserve_units: 500        # anahtarda bundan azı kalırsa dur
+  refdomains_limit: 20      # DR'ye göre en güçlü N ref. domain
+  refdomains_unit_guess: 10 # tahmin için; gerçeği yanıt başlığından
+  anchors_limit: 10         # en çok ref. domaine sahip N anchor
+  history_months: 24        # aylık organik trafik (satır başı ~11 birim)
+  high_dr: 20               # ilk N ref. içinde DR >= 20 sayısı
+  low_dr: 5                 # ilk N ref. içinde DR < 5 sayısı
+  crash_min_peak: 300       # bu trafiği görmüş ve
+  crash_ratio: 0.1          # son ay zirvenin %10'unun altındaysa → olası ceza
 

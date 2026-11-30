@@ -179,7 +179,7 @@ tr.ended .left{color:var(--warn)}
     <div>
       <p><strong>Majestic alanları</strong> (TF, CF, backlink) bu envanterde her kayıtta 0. Kullanılmıyor.</p>
       <p><strong>Yaş</strong> GoDaddy'nin verdiği yıl. Kesintisiz geçmiş anlamına gelmiyor; arada düşüp başkasına geçmiş olabilir. Bunu Wayback kontrolü ayırt edecek.</p>
-      <p><strong>Henüz yapılmayanlar:</strong> Wayback kontrolü (bu ortamdan web.archive.org'a bağlantı kesiliyor) ve Ahrefs (DR, anchor, trafik). Spam geçmişi olan domainler hâlâ listede olabilir.</p>
+      <p><strong>Ahrefs</strong> sadece seçip çektiğin domainler için var; tablodaki DR kolonu onlarda dolar. Wayback kontrolü henüz yok (bu ortamdan web.archive.org'a bağlantı kesiliyor), spam geçmişi olan domainler listede olabilir.</p>
     </div>
   </div>
 </div></section>
@@ -199,6 +199,7 @@ const COLS=[
  ['price','Fiyat',null,0],
  ['bids','Teklif',null,0],
  ['domain_age','Yaş',null,0],
+ ['ahrefs_dr','DR',null,0],
  ['semrush_as','AS',null,0],
  ['semrush_ref_domains','Ref. dom.',null,0],
  ['semrush_backlinks','Backlink',null,0],
@@ -207,7 +208,7 @@ const COLS=[
 let SR={},DB=null,REQS=[];
 let D=[],C={},sortK='semrush_as',sortDir=-1,shown=100,stars=new Set();
 try{stars=new Set(JSON.parse(localStorage.getItem('edf-stars')||'[]'))}catch(e){}
-const saveStars=()=>{try{localStorage.setItem('edf-stars',JSON.stringify([...stars]))}catch(e){};$('sl').value=[...stars].sort().join('\n')};
+const saveStars=()=>{try{localStorage.setItem('edf-stars',JSON.stringify([...stars]))}catch(e){};$('sl').value=[...stars].sort().join('\n');if(typeof renderGo==='function')renderGo()};
 const now=Date.now();
 const left=ms=>{if(ms<=0)return'bitti';const h=Math.floor(ms/36e5);return h>=24?Math.floor(h/24)+'g '+(h%24)+'s':h+'s '+Math.floor(ms%36e5/6e4)+'d'};
 
@@ -221,6 +222,7 @@ function filt(){
 }
 function render(){
   const k=sortK==='auction_end'?'endMs':sortK==='clean_refs'?'nrefs':sortK;
+  D.forEach(r=>{r.ahrefs_dr=SR[r.domain]?SR[r.domain].dr:-1});
   const rows=filt().sort((a,b)=>{const x=a[k],y=b[k];return (x>y?1:x<y?-1:0)*sortDir||b.semrush_as-a.semrush_as});
   $('cnt').textContent=nf.format(rows.length)+' aday';
   $('tb').innerHTML=rows.slice(0,shown).map(r=>{
@@ -231,9 +233,9 @@ function render(){
 <td class="l dom" data-l="Domain"><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.domain)}</a>${r.auction_type==='BuyNow'?'<span class="tag">closeout</span>':''}${SR[r.domain]?`<a class="sr" href="#sr-${esc(r.domain)}">Ahrefs ↓</a>`:''}</td>
 <td data-l="Kalan" class="left" title="${esc(r.auction_end)}">${esc(left(r.endMs-now))}</td>
 <td data-l="Fiyat">${usd(r.price)}</td><td data-l="Teklif">${n(r.bids)}</td><td data-l="Yaş">${n(r.domain_age)}</td>
-<td data-l="AS"><b>${n(r.semrush_as)}</b></td><td data-l="Ref. dom.">${n(r.semrush_ref_domains)}</td><td data-l="Backlink">${n(r.semrush_backlinks)}</td>
+<td data-l="DR">${r.ahrefs_dr>=0?`<b>${esc(r.ahrefs_dr)}</b>`:'–'}</td><td data-l="AS"><b>${n(r.semrush_as)}</b></td><td data-l="Ref. dom.">${n(r.semrush_ref_domains)}</td><td data-l="Backlink">${n(r.semrush_backlinks)}</td>
 <td data-l="Arama hac.">${n(r.semrush_search_volume)}</td>
-<td class="l refs" data-l="Temiz ref">${refs}</td></tr>`}).join('')||'<tr><td colspan="11" class="l" style="padding:24px 6px">Bu filtrelerle aday yok.</td></tr>';
+<td class="l refs" data-l="Temiz ref">${refs}</td></tr>`}).join('')||'<tr><td colspan="12" class="l" style="padding:24px 6px">Bu filtrelerle aday yok.</td></tr>';
   $('more').hidden=rows.length<=shown;
 }
 function charts(d){
@@ -261,6 +263,63 @@ $('hd').addEventListener('click',e=>{const th=e.target.closest('th');if(!th||th.
 $('f').addEventListener('input',()=>{shown=100;render()});
 $('more').addEventListener('click',()=>{shown+=100;render()});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const d=b.dataset.d;stars.has(d)?stars.delete(d):stars.add(d);saveStars();b.classList.toggle('on');b.textContent=stars.has(d)?'★':'☆'});
-$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('sl').value);$('cpm').textContent='Kopyalandı.'}catch(e){$('sl').select();$('cpm').textContent='Seçildi; Ctrl+C ile kopyala.'}});
+const EST=550;
+const STATUS={pending:'sırada',running:'çekiliyor',done:'tamam',error:'hata'};
+function renderGo(){
+  const todo=[...stars].filter(d=>!SR[d]);
+  const b=$('go');
+  b.disabled=!DB||!todo.length;
+  b.textContent=!DB?'Bu görünümde istek gönderilemiyor':todo.length?`${todo.length} domain için Ahrefs'ten çek`:(stars.size?'Seçilenlerin hepsi çekildi':'Seçili domain yok');
+  const bud=BUD?` Anahtarda kalan: ${nf.format(BUD.key_limit-BUD.key_used)} / ${nf.format(BUD.key_limit)} birim (yenilenme ${esc(String(BUD.reset||'').slice(0,10))}).`:'';
+  $('calldesc').textContent=`Tabloda ☆ ile seçtiklerin için DR, canlı ve tüm zamanlar ref. domain, en güçlü 20 ref. domain, en çok kullanılan 10 anchor ve 24 aylık organik trafik çekilir. Domain başına yaklaşık ${nf.format(EST)} Ahrefs birimi; bu seçim ~${nf.format(todo.length*EST)} birim.${bud}`;
+}
+function renderReqs(){
+  $('reqs').innerHTML=REQS.map(q=>`<div><span class="pill p-${esc(q.status)}">${esc(STATUS[q.status]||q.status)}</span><span>${esc(String(q.created||'').slice(0,16).replace('T',' '))}</span><span>${esc((q.domains||[]).length)} domain</span>${q.units?`<span>${nf.format(q.units)} birim</span>`:''}${q.note?`<span>${esc(q.note)}</span>`:''}</div>`).join('');
+}
+function spark(h){
+  if(!h||h.length<2)return'<p class="sub">Trafik geçmişi yok.</p>';
+  const mx=Math.max(1,...h.map(x=>x[1]));
+  const pts=h.map((x,i)=>`${(i/(h.length-1)*100).toFixed(2)},${(38-x[1]/mx*36).toFixed(2)}`).join(' ');
+  return `<div class="spark"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--cob)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div><div class="hl"><span>${esc(h[0][0])}</span><span>zirve ${n(mx)}</span><span>${esc(h[h.length-1][0])}</span></div>`;
+}
+function renderCards(){
+  const ds=Object.values(SR).sort((a,b)=>(b.dr||0)-(a.dr||0));
+  $('results').hidden=!ds.length;
+  $('rsub').textContent=`${ds.length} domain çekildi. Spam anchor oranı ilk 10 anchor'ın ref. domain ağırlıklı payı; DR 20+ ve DR < 5 sayıları en güçlü 20 ref. domain içinden.`;
+  $('cards').innerHTML=ds.map(s=>{
+    const flags=[];
+    if(s.spam_anchor_ratio>=0.2)flags.push(`spam anchor %${Math.round(s.spam_anchor_ratio*100)}`);
+    if(s.traffic_crash)flags.push('trafik çöküşü');
+    if(s.refs_spam)flags.push(`${s.refs_spam} spam ref. domain`);
+    const refs=(s.top_refs||[]).slice(0,8).map(r=>`<span>${esc(r[0])}</span><span class="n">DR ${esc(r[1])}</span><span class="n">${esc(String(r[4]||'').slice(0,4))}</span>`).join('');
+    const anc=(s.anchors||[]).map(a=>`<span class="${a[2]?'sp':''}" title="${esc(a[0])}">${esc(a[0])||'(boş)'}</span><span class="n">${n(a[1])} RD</span><span class="n"></span>`).join('');
+    return `<article class="card" id="sr-${esc(s.domain)}">
+<h3>${esc(s.domain)} <small>${esc(String(s.fetched||'').slice(0,10))} · ${n(s.units)} birim</small></h3>
+<div class="mx"><div><b>${esc(s.dr)}</b><span>DR</span></div><div><b>${n(s.live_refdomains)}</b><span>canlı ref. dom.</span></div><div><b>${n(s.all_time_refdomains)}</b><span>tüm zamanlar</span></div><div><b>${n(s.refs_dr20)}/${n((s.top_refs||[]).length)}</b><span>DR 20+ (ilk 20)</span></div></div>
+<div>${flags.length?`<span class="flag">${esc(flags.join(', '))}</span>`:'<span class="ok">Spam işareti yok</span>'}</div>
+<div><h4>Organik trafik (aylık)</h4>${spark(s.history)}</div>
+<div><h4>En güçlü ref. domainler · son görülme yılı</h4><div class="kv">${refs||'<span>–</span>'}</div></div>
+<div><h4>En çok kullanılan anchor'lar</h4><div class="kv">${anc||'<span>–</span>'}</div></div>
+</article>`}).join('');
+}
+let BUD=null;
+$('go').addEventListener('click',async()=>{
+  const todo=[...stars].filter(d=>!SR[d]);
+  if(!DB||!todo.length)return;
+  $('go').disabled=true;
+  try{
+    await DB.collection('requests').add({domains:todo,status:'pending',created:new Date().toISOString(),est_units:todo.length*EST});
+    $('gom').textContent="İstek kaydedildi. Sohbette \"Ahrefs isteğini çalıştır\" yaz; sonuçlar bu sayfaya düşer.";
+  }catch(e){$('gom').textContent='İstek kaydedilemedi ('+(e&&e.code||'hata')+').'}
+  renderGo();
+});
+(async()=>{
+  const db=await window.claude?.use?.('db');
+  if(!db){renderGo();return}
+  DB=db;renderGo();
+  db.collection('ahrefs').onSnapshot(s=>{SR={};s.docs.forEach(d=>{SR[d.id]=d.data()});renderCards();render();renderGo()},()=>{});
+  db.collection('requests').orderBy('created','desc').limit(6).onSnapshot(s=>{REQS=s.docs.map(d=>({id:d.id,...d.data()}));renderReqs()},()=>{});
+  db.doc('meta/budget').onSnapshot(s=>{BUD=s.exists?s.data():null;renderGo()},()=>{});
+})();
 }
 </script>

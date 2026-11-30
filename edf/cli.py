@@ -50,5 +50,40 @@ def export_prefilter():
     prefilter_export(cfg, con, Path(cfg["paths"]["data_dir"]) / "candidates")
 
 
+@app.command()
+def enrich(domains: list[str] = typer.Argument(None, help="domainler; boşsa --file"),
+           file: str = typer.Option("", help="her satırda bir domain"),
+           limit: int = typer.Option(20, help="en fazla bu kadar domain"),
+           out: str = typer.Option("", help="sonuç JSON; boşsa data/ahrefs/<zaman>.json")):
+    """Seçili domainler için Ahrefs verisini çek (DR, ref. domain, anchor, trafik geçmişi)."""
+    from datetime import datetime
+    from . import ahrefs
+    cfg, con = _setup()
+    ds = list(domains or [])
+    if file:
+        ds += [ln.strip() for ln in Path(file).read_text().splitlines() if ln.strip()]
+    if not ds:
+        raise typer.BadParameter("domain verilmedi")
+    o = Path(out) if out else Path(cfg["paths"]["data_dir"]) / "ahrefs" / f"{datetime.now():%Y%m%d-%H%M%S}.json"
+    ahrefs.run(cfg, con, ds[:limit], o)
+
+
+@app.command("ahrefs-docs")
+def ahrefs_docs(result: str = typer.Argument(..., help="enrich çıktısı JSON"),
+                out_dir: str = typer.Option("", help="boşsa <result>.db/")):
+    """enrich sonucunu artifact veritabanına yazılacak doküman dosyalarına böl."""
+    import json
+    j = json.loads(Path(result).read_text())
+    od = Path(out_dir) if out_dir else Path(result).with_suffix(".db")
+    od.mkdir(parents=True, exist_ok=True)
+    for d, doc in j["results"].items():
+        (od / f"{d}.json").write_text(json.dumps(doc, ensure_ascii=False))
+    lu = j.get("limits") or {}
+    (od / "_budget.json").write_text(json.dumps({
+        "key_used": int(lu.get("units_usage_api_key", 0)), "key_limit": int(lu.get("units_limit_api_key", 0)),
+        "reset": lu.get("usage_reset_date", ""), "units_today": j.get("units_today", 0)}))
+    typer.echo(f"{len(j['results'])} doküman + _budget.json → {od}")
+
+
 def main():
     app()
