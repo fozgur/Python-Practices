@@ -1,0 +1,55 @@
+# Expired Domain Finder — ayarlar. Eşikler başlangıçta gevşek.
+
+paths:
+  data_dir: data
+  db: data/edf.duckdb
+
+http:
+  timeout_s: 60
+  retries: 4
+  backoff_base_s: 2.0
+  min_interval_s: 1.0        # aynı host'a iki istek arası en az bu kadar bekle
+
+godaddy:
+  base_url: https://inventory.auctions.godaddy.com/
+  # all_expiring_auctions.json = expiring (Bid) + closeout (BuyNow) kayıtlarının tamamı.
+  # closeout_listings.json bunun alt kümesi; ayrıca indirmeye gerek yok.
+  files:
+    - all_expiring_auctions.json.zip
+
+prefilter:
+  tld: com
+  drop_adult: true
+  max_sld_len: 24             # 25+ karakter → ele
+  max_hyphens: 2              # 2'den fazla tire → ele
+  max_mixed_alnum_len: 8      # hem rakam hem harf içeren ve bundan uzun ad → ele
+  # Ad içinde herhangi bir yerde geçerse ele:
+  spam_name_terms: [casino, poker, gambl, lotto, viagra, cialis, pharma, payday, crypto, bitcoin,
+                    forex, porn, xxx, escort]
+  # Kısa/belirsiz terimler (alphabet, sussex, pillow...): sadece adın sonunda, tire ile ayrılmış
+  # ya da rakamla bitişikse ele (esportzbet, bet-365, bet365).
+  spam_name_weak_terms: [bet, pill, slot, loan, btc, vape, toto, judi]  # "sex" yok: essex, sussex…
+  min_domain_age: 8           # yıl (GoDaddy "domainAge")
+  allow_unknown_age: false
+  min_semrush_as: 5           # Semrush Authority Score
+  # Semrush "top referring domains" listesinde sık görülen, her domaine link veren
+  # domain-listesi / SEO-araç siteleri. Kalite sinyali sayılmaz.
+  junk_ref_domains: [seo-revealed.club, best-seo-domains.com, screenshots.wiki, sweetbonanzacz.com,
+                     bye.fyi, knows.monster, shortenurls.eu, metamagic.top, sergechel.info, tntcode.com,
+                     analyticshaven.top, 8coint.com, drjack.world, openarticle.in, sitelike.org,
+                     bitcoinmix.biz, example3.com, anchorurl.cloud, domaineye.com, dapacheckerfree.space,
+                     siteprice.org, urlm.co, hub.biz, neverbounce.com, dnforum.com]
+  skip_seen: true             # daha önceki günlerde işlenmiş domainleri tekrar alma
+
+wayback:
+  cdx_url: https://web.archive.org/cdx/search/cdx
+  snapshot_url: https://web.archive.org/web/{ts}id_/{url}
+  max_first_year: 2016        # ilk kayıt bundan sonraysa düşük puan
+  recent_years: 3
+  snapshots_to_check: 2
+  spam_terms: [casino, bet, bonus, viagra, loan, 娱乐, 博彩, 彩票, slot, gacor, togel]
+  parked_terms: [parked, "for sale", "buy this domain", "Something amazing will be constructed here",
+                 "domain is for sale", "this domain may be for sale"]
+
+ahrefs:
+  daily_unit_cap_env: AHREFS_DAILY_UNIT_CAP
