@@ -114,15 +114,15 @@ def build_doc(domain: str, dr: dict, bl: dict, rd: dict, an: dict, mh: dict, c: 
                  _n(r.get("dofollow_links")), (r.get("first_seen") or "")[:10],
                  (r.get("last_seen") or "")[:10], bool(r.get("is_spam"))] for r in refs]
     # Ahrefs'in anchor is_spam bayrağı marka anchor'larını da işaretliyor; kullanılmıyor.
-    anchors = [[(a.get("anchor") or "")[:120], _n(a.get("refdomains")), is_spam_anchor(a.get("anchor") or "")]
-               for a in (an.get("anchors") or [])]
+    anchors = [[(a.get("anchor") or "")[:120], _n(a.get("refdomains")),
+                is_spam_anchor(a.get("anchor") or "", domain)] for a in (an.get("anchors") or [])]
     hist = sorted([[(h.get("date") or "")[:7], _n(h.get("org_traffic"))]
                    for h in (mh.get("metrics") or [])], key=lambda x: x[0])
     traffic = [t for _, t in hist]
     peak = max(traffic) if traffic else 0
     last = traffic[-1] if traffic else 0
     drs = [r[1] for r in top_refs]
-    spam_ratio = spam_anchor_ratio([(a[0], a[1]) for a in anchors])
+    spam_ratio = sum(a[1] for a in anchors if a[2]) / (sum(a[1] for a in anchors) or 1)
     return {
         "domain": domain,
         "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),

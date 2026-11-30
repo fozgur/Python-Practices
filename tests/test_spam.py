@@ -12,6 +12,13 @@ def test_is_spam_anchor():
     assert not is_spam_anchor("")
 
 
+def test_seo_blast_anchor():
+    long = "Keywords are where most people start. misorestaurant.com takes local businesses further"
+    assert is_spam_anchor(long, "misorestaurant.com")
+    assert not is_spam_anchor(long)                       # domain verilmezse kural yok
+    assert not is_spam_anchor("Miso Restaurant", "misorestaurant.com")   # kısa marka anchor
+
+
 def test_spam_anchor_ratio_weighted():
     anchors = [("pickthebrain", 80), ("casino online", 15), ("click here", 5)]
     assert spam_anchor_ratio(anchors) == 0.15
