@@ -9,7 +9,7 @@ import duckdb
 
 log = logging.getLogger(__name__)
 
-COLS = ["domain", "auction_type", "auction_end", "price", "bids", "valuation", "domain_age",
+COLS = ["domain", "auction_type", "auction_end", "price", "bids", "domain_age",
         "semrush_as", "semrush_ref_domains", "semrush_backlinks", "semrush_indexed_pages",
         "semrush_search_volume", "semrush_cpc", "pageviews", "exact_match_tlds",
         "developed_tlds", "clean_refs", "semrush_top_refs", "link"]

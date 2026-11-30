@@ -14,6 +14,7 @@ app = typer.Typer(add_completion=False, help="Expired Domain Finder")
 
 def _setup():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # URL'deki API anahtarı loglanmasın
     cfg = load_config()
     Path(cfg["paths"]["db"]).parent.mkdir(parents=True, exist_ok=True)
     return cfg, duckdb.connect(cfg["paths"]["db"])

@@ -65,7 +65,36 @@ tr.ended .left{color:var(--warn)}
 .more{display:block;margin:14px auto 0;font:500 15px Inter,sans-serif;padding:10px 22px;border:1px solid var(--cob);color:var(--cob);background:var(--bg);cursor:pointer;border-radius:3px}
 .starbox{margin-top:18px;background:var(--zone);padding:14px}
 .starbox textarea{width:100%;min-height:70px;font:13px ui-monospace,monospace;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
-.starbox button{font:500 14px Inter,sans-serif;padding:7px 14px;border:1px solid var(--cob);background:var(--cob);color:#fff;cursor:pointer;border-radius:3px;margin-top:6px}
+.sch{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.sch>div:first-child{flex:1 1 30em}
+.sbtn{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+#go{font:600 15px Inter,sans-serif;padding:11px 18px;border:0;background:var(--cob);color:#fff;cursor:pointer;border-radius:3px;min-height:44px}
+#go:disabled{background:var(--line);color:var(--mute);cursor:default}
+.reqs{margin-top:10px;font-size:13px;display:grid;gap:4px}
+.reqs div{display:flex;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--line);padding-top:4px}
+.pill{font-size:12px;padding:0 7px;border-radius:9px;border:1px solid currentColor}
+.p-pending{color:var(--warn)}.p-running{color:var(--cob)}.p-done{color:var(--mute)}.p-error{color:#c0262d}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{border-top:2px solid var(--ink);padding-top:10px;display:grid;gap:10px;font-size:13px}
+.card h3{margin:0;font:600 18px/1.2 "Space Grotesk",sans-serif;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h3 small{font:400 12px Inter,sans-serif;color:var(--mute)}
+.mx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mx div{background:var(--zone);padding:6px 8px}
+.mx b{display:block;font:600 17px "Space Grotesk",sans-serif;white-space:nowrap}
+.mx span{font-size:11.5px;color:var(--mute)}
+.flag{color:#c0262d;font-weight:600}
+.ok{color:var(--cob);font-weight:600}
+.hist{display:flex;align-items:flex-end;gap:2px;height:46px;border-bottom:1px solid var(--line)}
+.hist i{flex:1;background:var(--cob);min-height:1px}
+.hist i.low{background:var(--warn)}
+.hl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
+.spark{height:46px;position:relative}.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:1px 10px;font-size:12.5px}
+.kv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.kv .sp{color:#c0262d}
+.card h4{margin:0 0 3px;font:600 12.5px Inter,sans-serif;color:var(--mute)}
+.sr{font-size:11.5px;color:var(--cob);text-decoration:none;font-weight:600;margin-left:6px}
 .notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;font-size:14px;color:var(--ink)}
 .notes p{margin:0 0 8px}
 .notes strong{font-weight:600}
@@ -117,12 +146,26 @@ tr.ended .left{color:var(--warn)}
   </table></div>
   <button class="more" id="more" type="button">100 tane daha göster</button>
 
-  <div class="starbox">
-    <h2>Yıldızladıkların</h2>
-    <p class="sub">Yıldız sadece bu tarayıcıda saklanır. Listeyi kopyalayıp sohbete yapıştırırsan Ahrefs denemesini bunlarla yaparım.</p>
-    <textarea id="sl" readonly placeholder="Henüz yıldız yok. Tablodaki ☆ ile işaretle."></textarea>
-    <button type="button" id="cp">Kopyala</button> <span id="cpm" class="sub"></span>
+  <div class="starbox" id="ahrefs-call">
+    <div class="sch">
+      <div>
+        <h2>Ahrefs'ten çek</h2>
+        <p class="sub" id="calldesc">Tabloda ☆ ile seçtiklerin için Ahrefs verisi çekilir.</p>
+      </div>
+      <div class="sbtn">
+        <button type="button" id="go" disabled>Seçili domain yok</button>
+        <span id="gom" class="sub"></span>
+      </div>
+    </div>
+    <textarea id="sl" readonly placeholder="Henüz seçim yok. Tablodaki ☆ ile işaretle."></textarea>
+    <div id="reqs" class="reqs"></div>
   </div>
+</div></section>
+
+<section class="band" id="results" hidden><div class="wrap">
+  <h2>Ahrefs sonuçları</h2>
+  <p class="sub" id="rsub"></p>
+  <div class="cards" id="cards"></div>
 </div></section>
 
 <section class="band" style="background:var(--zone)"><div class="wrap">
@@ -160,8 +203,8 @@ const COLS=[
  ['semrush_ref_domains','Ref. dom.',null,0],
  ['semrush_backlinks','Backlink',null,0],
  ['semrush_search_volume','Arama hac.',null,0],
- ['valuation','GD değerleme',null,0],
  ['clean_refs','Temiz ref (Semrush ilk 3)',null,1]];
+let SR={},DB=null,REQS=[];
 let D=[],C={},sortK='semrush_as',sortDir=-1,shown=100,stars=new Set();
 try{stars=new Set(JSON.parse(localStorage.getItem('edf-stars')||'[]'))}catch(e){}
 const saveStars=()=>{try{localStorage.setItem('edf-stars',JSON.stringify([...stars]))}catch(e){};$('sl').value=[...stars].sort().join('\n')};
@@ -185,12 +228,12 @@ function render(){
     const refs=r.clean_refs.length?r.clean_refs.map(x=>`<b>${esc(x)}</b>`).join(', '):'–';
     return `<tr class="${end?'ended':''}">
 <td><button type="button" class="st${stars.has(r.domain)?' on':''}" data-d="${esc(r.domain)}" aria-label="Yıldızla">${stars.has(r.domain)?'★':'☆'}</button></td>
-<td class="l dom" data-l="Domain"><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.domain)}</a>${r.auction_type==='BuyNow'?'<span class="tag">closeout</span>':''}</td>
+<td class="l dom" data-l="Domain"><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.domain)}</a>${r.auction_type==='BuyNow'?'<span class="tag">closeout</span>':''}${SR[r.domain]?`<a class="sr" href="#sr-${esc(r.domain)}">Ahrefs ↓</a>`:''}</td>
 <td data-l="Kalan" class="left" title="${esc(r.auction_end)}">${esc(left(r.endMs-now))}</td>
 <td data-l="Fiyat">${usd(r.price)}</td><td data-l="Teklif">${n(r.bids)}</td><td data-l="Yaş">${n(r.domain_age)}</td>
 <td data-l="AS"><b>${n(r.semrush_as)}</b></td><td data-l="Ref. dom.">${n(r.semrush_ref_domains)}</td><td data-l="Backlink">${n(r.semrush_backlinks)}</td>
-<td data-l="Arama hac.">${n(r.semrush_search_volume)}</td><td data-l="GD değerleme">${usd(r.valuation)}</td>
-<td class="l refs" data-l="Temiz ref">${refs}</td></tr>`}).join('')||'<tr><td colspan="12" class="l" style="padding:24px 6px">Bu filtrelerle aday yok.</td></tr>';
+<td data-l="Arama hac.">${n(r.semrush_search_volume)}</td>
+<td class="l refs" data-l="Temiz ref">${refs}</td></tr>`}).join('')||'<tr><td colspan="11" class="l" style="padding:24px 6px">Bu filtrelerle aday yok.</td></tr>';
   $('more').hidden=rows.length<=shown;
 }
 function charts(d){
